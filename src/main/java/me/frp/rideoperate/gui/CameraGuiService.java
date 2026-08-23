@@ -49,7 +49,7 @@ public class CameraGuiService {
         }
 
         List<Camera> cameras = new ArrayList<>(
-            plugin.getCameraSystem().getCameraManager().getCamerasForAttraction(group.getId()));
+                plugin.getCameraSystem().getCameraManager().getCamerasForAttraction(group.getId()));
         int size = 54;
         Inventory inventory = Bukkit.createInventory(null, size, CAMERA_MENU_TITLE_PREFIX + group.getDisplayName());
 
@@ -64,7 +64,8 @@ public class CameraGuiService {
         inventory.setItem(49, createItem(Material.BOOK, ChatColor.YELLOW + "Next",
                 List.of(ChatColor.GRAY + "Switch to next camera")));
 
-        int[] cameraSlots = { 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43 };
+        int[] cameraSlots = { 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37,
+                38, 39, 40, 41, 42, 43 };
         for (int i = 0; i < cameras.size() && i < cameraSlots.length; i++) {
             Camera camera = cameras.get(i);
             CameraStatus status = plugin.getCameraSystem().getCameraManager().getStatus(camera);
@@ -109,7 +110,8 @@ public class CameraGuiService {
         }
 
         List<Camera> cameras = plugin.getCameraSystem().getCameraManager().getCamerasForAttraction(group.getId());
-        int[] cameraSlots = { 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43 };
+        int[] cameraSlots = { 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37,
+                38, 39, 40, 41, 42, 43 };
         for (int i = 0; i < cameraSlots.length && i < cameras.size(); i++) {
             if (cameraSlots[i] == slot) {
                 return cameras.get(i);

@@ -28,7 +28,7 @@ public class SubOpenPanel implements CommandExecutor {
 
     public SubOpenPanel(RideOperate plugin) {
         this.plugin = plugin;
-        //plugin.getCommand("openpanel").setExecutor(this);
+        // plugin.getCommand("openpanel").setExecutor(this);
     }
 
     @Override

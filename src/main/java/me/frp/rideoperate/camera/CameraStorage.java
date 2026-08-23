@@ -68,12 +68,12 @@ public class CameraStorage {
     public synchronized Map<String, AttractionGroup> loadAttractions() {
         Map<String, AttractionGroup> attractions = new LinkedHashMap<>();
         YamlConfiguration config = safeLoad();
-        if (config == null || config.getConfigurationSection("attractions") == null) {
+        if (config == null || config.getConfigurationSection("cameragroups") == null) {
             return attractions;
         }
 
-        for (String id : config.getConfigurationSection("attractions").getKeys(false)) {
-            String base = "attractions." + id + ".";
+        for (String id : config.getConfigurationSection("cameragroups").getKeys(false)) {
+            String base = "cameragroups." + id + ".";
             AttractionGroup group = new AttractionGroup();
             group.setId(id);
             group.setName(config.getString(base + "name", id));
@@ -105,7 +105,7 @@ public class CameraStorage {
         for (Map.Entry<String, AttractionGroup> entry : attractions.entrySet()) {
             String id = entry.getKey();
             AttractionGroup group = entry.getValue();
-            String base = "attractions." + id + ".";
+            String base = "cameragroups." + id + ".";
             config.set(base + "name", group.getName());
             config.set(base + "display-name", group.getDisplayName());
             config.set(base + "camera-ids", new ArrayList<>(group.getCameraIds()));

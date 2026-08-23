@@ -3,6 +3,7 @@ version: 2.1.0
 main: me.frp.rideoperate.RideOperate
 api-version: '1.20'
 authors: [FriendsparkMC, NDG-Webdesign]
+depend: [ProtocolLib]
 
 permissions:
   rideoperate.*:
@@ -54,6 +55,103 @@ permissions:
   rideoperate.deletepanelmodel:
     description: Allows removing a spawned control panel model by name
     default: op
+  rideoperate.viewcam:
+    description: Allows using the legacy camera viewer
+    default: op
+  rideoperate.createcam:
+    description: Allows creating a legacy camera entity
+    default: op
+  rideoperate.deletecam:
+    description: Allows deleting a legacy camera entity
+    default: op
+  rideoperate.camera.*:
+    description: Gives access to all camera commands
+    children:
+      rideoperate.camera.view: true
+      rideoperate.camera.create: true
+      rideoperate.camera.delete: true
+      rideoperate.camera.rename: true
+      rideoperate.camera.teleport: true
+      rideoperate.camera.movehere: true
+      rideoperate.camera.enable: true
+      rideoperate.camera.disable: true
+      rideoperate.camera.next: true
+      rideoperate.camera.previous: true
+      rideoperate.camera.nightvision: true
+      rideoperate.camera.view.disabled: true
+      rideoperate.camera.debug: true
+      rideoperate.camera.group: true
+  rideoperate.attraction.*:
+    description: Gives access to all attraction commands
+    children:
+      rideoperate.attraction.create: true
+      rideoperate.attraction.delete: true
+      rideoperate.attraction.rename: true
+      rideoperate.attraction.info: true
+      rideoperate.attraction.list: true
+      rideoperate.attraction.gui: true
+
+  rideoperate.camera.view:
+    description: View a camera
+    default: true
+  rideoperate.camera.create:
+    description: Create a camera
+    default: op
+  rideoperate.camera.delete:
+    description: Delete a camera
+    default: op
+  rideoperate.camera.rename:
+    description: Rename a camera
+    default: op
+  rideoperate.camera.teleport:
+    description: Teleport to a camera
+    default: op
+  rideoperate.camera.movehere:
+    description: Move a camera to your current location
+    default: op
+  rideoperate.camera.enable:
+    description: Enable a camera
+    default: op
+  rideoperate.camera.disable:
+    description: Disable a camera
+    default: op
+  rideoperate.camera.next:
+    description: Switch to the next camera in a group
+    default: true
+  rideoperate.camera.previous:
+    description: Switch to the previous camera in a group
+    default: true
+  rideoperate.camera.nightvision:
+    description: Toggle night vision while viewing cameras
+    default: true
+  rideoperate.camera.view.disabled:
+    description: View disabled cameras
+    default: op
+  rideoperate.camera.debug:
+    description: Show camera debug particles
+    default: op
+  rideoperate.camera.group:
+    description: Link a camera to an attraction group
+    default: op
+
+  rideoperate.attraction.create:
+    description: Create an attraction group
+    default: op
+  rideoperate.attraction.delete:
+    description: Delete an attraction group
+    default: op
+  rideoperate.attraction.rename:
+    description: Rename an attraction group
+    default: op
+  rideoperate.attraction.info:
+    description: Show attraction group information
+    default: true
+  rideoperate.attraction.list:
+    description: List attraction groups
+    default: true
+  rideoperate.attraction.gui:
+    description: Open attraction management GUI
+    default: true
 
 commands:
   rp:
@@ -147,10 +245,25 @@ commands:
     usage: "/rpcreatecam <camera name> <panel name>"
     permission: "rideoperate.createcam"
 
+  rpviewcam:
+    description: View a legacy camera map
+    usage: "/rpviewcam <camera name>"
+    permission: "rideoperate.viewcam"
+
   rpdeletecam:
     description: "Delete the camera of a panel item"
     usage: "/rpdeletecam <camera name>"
     permission: "rideoperate.deletecam"
+
+  rpcamera:
+    description: Camera and attraction management
+    usage: "/rpcamera <subcommand>"
+    permission: rideoperate.camera.view
+
+  rpcameragroup:
+    description: Camera group management
+    usage: "/rpcameragroup <subcommand>"
+    permission: rideoperate.attraction.list
 
   genapikey:
     description: "Generate a new API key"

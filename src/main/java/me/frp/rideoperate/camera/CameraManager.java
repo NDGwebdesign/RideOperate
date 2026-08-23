@@ -2,6 +2,7 @@ package me.frp.rideoperate.camera;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -167,12 +168,19 @@ public class CameraManager {
         if (current == null) {
             current = new CameraViewSession(player.getUniqueId(), player.getLocation().clone(), player.getGameMode(),
                     camera.getId());
+            current.setFakePlayerEntity(createFakePlayerEntity(player));
             sessions.put(player.getUniqueId(), current);
+            hidePlayerFromOthers(player);
+            player.closeInventory();
+            // Spectator mode prevents gravity and client/server position corrections while
+            // the movement listener keeps this a fixed camera view.
+            player.setGameMode(GameMode.SPECTATOR);
         } else {
             current.setCurrentCameraId(camera.getId());
         }
 
         player.teleport(location);
+        refreshFakePlayer(current);
         player.sendMessage(ChatColor.GREEN + "Viewing camera '" + camera.getName()
                 + "'. Use sneak to exit, left click for next, right click for previous.");
         return true;
@@ -190,7 +198,10 @@ public class CameraManager {
             player.teleport(location);
         }
 
+        removeFakePlayer(session);
         removeNightVision(player);
+        player.setGameMode(session.getOriginalGameMode());
+        showPlayerToOthers(player);
         player.sendMessage(ChatColor.YELLOW + "Exited camera view.");
         return true;
     }
@@ -294,8 +305,11 @@ public class CameraManager {
                     if (location != null && location.getWorld() != null) {
                         player.teleport(location);
                     }
+                    player.setGameMode(entry.getValue().getOriginalGameMode());
+                    showPlayerToOthers(player);
                     player.sendMessage(ChatColor.YELLOW + "Camera was removed while you were viewing it.");
                 }
+                removeFakePlayer(entry.getValue());
                 toRemove.add(entry.getKey());
             }
         }
@@ -310,6 +324,22 @@ public class CameraManager {
 
     public CameraSystem getSystem() {
         return system;
+    }
+
+    public void clearSessions() {
+        for (CameraViewSession session : sessions.values()) {
+            removeFakePlayer(session);
+            Player player = Bukkit.getPlayer(session.getPlayerId());
+            if (player != null && player.isOnline()) {
+                Location originalLocation = session.getOriginalLocation();
+                if (originalLocation != null && originalLocation.getWorld() != null) {
+                    player.teleport(originalLocation);
+                }
+                player.setGameMode(session.getOriginalGameMode());
+                showPlayerToOthers(player);
+            }
+        }
+        sessions.clear();
     }
 
     public String normalize(String input) {
@@ -363,6 +393,7 @@ public class CameraManager {
         Location location = next.toLocation();
         if (location != null) {
             player.teleport(location);
+            refreshFakePlayer(session);
         }
         player.sendMessage(ChatColor.GREEN + "Switched to camera '" + next.getName() + "'.");
         return true;
@@ -370,6 +401,57 @@ public class CameraManager {
 
     private void removeNightVision(Player player) {
         player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+    }
+
+    private FakePlayerEntity createFakePlayerEntity(Player player) {
+        try {
+            return new FakePlayerEntity(player);
+        } catch (Exception exception) {
+            system.getPlugin().getLogger().log(java.util.logging.Level.WARNING,
+                    "Could not initialize the camera self-view entity.", exception);
+            return null;
+        }
+    }
+
+    public void hideViewingPlayersFrom(Player observer) {
+        for (CameraViewSession session : sessions.values()) {
+            Player viewedPlayer = Bukkit.getPlayer(session.getPlayerId());
+            if (viewedPlayer != null && viewedPlayer.isOnline() && !viewedPlayer.equals(observer)) {
+                observer.hidePlayer(system.getPlugin(), viewedPlayer);
+            }
+        }
+    }
+
+    private void refreshFakePlayer(CameraViewSession session) {
+        Location originalLocation = session.getOriginalLocation();
+        if (session.getFakePlayerEntity() == null || originalLocation == null) {
+            return;
+        }
+        session.getFakePlayerEntity().remove();
+        session.getFakePlayerEntity().spawn(originalLocation);
+    }
+
+    private void hidePlayerFromOthers(Player player) {
+        for (Player other : Bukkit.getOnlinePlayers()) {
+            if (!other.equals(player)) {
+                other.hidePlayer(system.getPlugin(), player);
+            }
+        }
+    }
+
+    private void showPlayerToOthers(Player player) {
+        for (Player other : Bukkit.getOnlinePlayers()) {
+            if (!other.equals(player)) {
+                other.showPlayer(system.getPlugin(), player);
+            }
+        }
+    }
+
+    private void removeFakePlayer(CameraViewSession session) {
+        if (session.getFakePlayerEntity() != null) {
+            session.getFakePlayerEntity().remove();
+            session.setFakePlayerEntity(null);
+        }
     }
 
     private boolean canViewDisabled(Player player) {

@@ -9,10 +9,24 @@ RideOperate is a powerful Minecraft plugin designed for theme park and attractio
 - Remove spawned 3D panel models by panel name
 - Hover detection that shows button names in the action bar
 - Add commands to panel buttons
-- Live camera views integration (coming soon)
+- Attraction-based camera system with persistent storage
+- Multiple cameras per attraction group
+- In-game camera view, switching, night vision, and exit controls
+- GUI-based camera and attraction management
+- Prepared integration points for the existing Windows application / API
 - Windows application integration
 - Permission-based access control
 - API support for external applications
+
+New / Improved Features (not in older releases)
+
+- Panel spawner sign: The `/spawnpanel <panel>` command now gives a special "Panel Spawner" sign that you can place to spawn the world panel model at the placed location. Signs are annotated with persistent data so they spawn the correct panel.
+- World panel models: Panels are spawned using BlockDisplay entities and a Blockbench-style model composed of several parts. Use `/spawnpanel` or the panel spawner sign to create the 3D model in the world. Use `/deletepanelmodel <panel>` to remove spawned models.
+- Panel spawner item and inventory handling: If a player's inventory is full when receiving a spawner sign from `/spawnpanel`, the sign is dropped near the player and ownership is set so the player can pick it up safely.
+- Attraction groups: Cameras are no longer standalone CCTV objects. Each camera belongs to one attraction group, so RideOperate can treat cameras as part of a ride instead of a generic camera list.
+- Camera persistence: Camera and attraction data is stored in `cameras.yml` and survives restarts.
+- Camera controls: `/rpcamera view`, `/rpcamera next`, `/rpcamera previous`, `/rpcamera exit`, and `/rpcamera nightvision` provide a practical operator workflow.
+- Management commands: `/rpcameragroup create|delete|rename|list|info|cameras|gui` and `/rpcamera create|delete|rename|list|info|teleport|movehere|enable|disable|view|exit|next|previous|nightvision|group|panel|gui|debug`.
 
 ## Requirements
 
@@ -46,9 +60,32 @@ RideOperate is a powerful Minecraft plugin designed for theme park and attractio
 ### Command Management
 - `/rpaddcommand <panelName> <itemName> <command>` - Add a command to a panel item
 
-### Camera Management
-- `/rpcreatecam <camera name> <panel name>` - Set up a camera view for a panel
-- `/rpdeletecam <camera name>` - Delete a camera view
+### Camera & Attraction Management
+- `/rpcameragroup create <name>` - Create a new camera group
+- `/rpcameragroup delete <name>` - Delete a camera group
+- `/rpcameragroup rename <name> <newName>` - Rename a camera group
+- `/rpcameragroup list` - List all camera groups
+- `/rpcameragroup info <name>` - Show camera group details
+- `/rpcameragroup cameras <name>` - Show cameras inside a camera group
+- `/rpcameragroup gui` - Open the camera group management GUI
+- `/rpcamera create <name> [attraction]` - Create a camera at your current location and optionally link it to an attraction group
+- `/rpcamera delete <name>` - Delete a camera
+- `/rpcamera rename <name> <newName>` - Rename a camera
+- `/rpcamera list` - List all cameras
+- `/rpcamera info <name>` - Show camera details and status
+- `/rpcamera teleport <name>` - Teleport to a camera location
+- `/rpcamera movehere <name>` - Move a camera to your current location
+- `/rpcamera enable <name>` - Enable a camera
+- `/rpcamera disable <name>` - Disable a camera
+- `/rpcamera view <name>` - Enter camera view mode
+- `/rpcamera exit` - Exit camera view mode
+- `/rpcamera next` - Switch to the next camera in the attraction group
+- `/rpcamera previous` - Switch to the previous camera in the attraction group
+- `/rpcamera nightvision` - Toggle night vision while viewing a camera
+- `/rpcamera group <camera> <attraction>` - Link an existing camera to an attraction group
+- `/rpcamera panel [attraction]` - Open the camera GUI, optionally preselecting an attraction group
+- `/rpcamera gui` - Open the attraction selector GUI
+- `/rpcamera debug` - Show temporary camera markers for administrators
 
 ### System Commands
 - `/rpreload` - Reload the plugin configuration
@@ -73,6 +110,70 @@ RideOperate is a powerful Minecraft plugin designed for theme park and attractio
 - `rideoperate.spawnpanel` - Permission to use `/spawnpanel` (default: op)
 - `rideoperate.deletepanelmodel` - Permission to use `/deletepanelmodel` (default: op)
 - `rideoperate.execute.*` - Permission to use all world panel buttons
+- `rideoperate.camera.*` - Grants access to all camera commands
+- `rideoperate.attraction.*` - Grants access to all attraction-group commands
+- `rideoperate.camera.view.disabled` - Allows viewing disabled cameras
+- `rideoperate.camera.debug` - Allows debug markers for camera placement
+
+### Camera Runtime Controls
+- `rideoperate.camera.view` - View a camera
+- `rideoperate.camera.create` - Create a camera
+- `rideoperate.camera.delete` - Delete a camera
+- `rideoperate.camera.rename` - Rename a camera
+- `rideoperate.camera.teleport` - Teleport to a camera
+- `rideoperate.camera.movehere` - Move a camera to your location
+- `rideoperate.camera.enable` - Enable a camera
+- `rideoperate.camera.disable` - Disable a camera
+- `rideoperate.camera.next` - Switch to the next camera in the attraction group
+- `rideoperate.camera.previous` - Switch to the previous camera in the attraction group
+- `rideoperate.camera.nightvision` - Toggle night vision in camera view
+- `rideoperate.camera.group` - Link a camera to an attraction group
+
+### Attraction Runtime Controls
+- `rideoperate.attraction.create` - Create an attraction group
+- `rideoperate.attraction.delete` - Delete an attraction group
+- `rideoperate.attraction.rename` - Rename an attraction group
+- `rideoperate.attraction.info` - View attraction group information
+- `rideoperate.attraction.list` - List attraction groups
+- `rideoperate.attraction.gui` - Open the attraction GUI
+
+## Storage
+
+Camera data is stored in `cameras.yml` inside the plugin data folder.
+
+The file contains two top-level sections:
+
+- `cameras` - camera definitions with world, coordinates, facing direction, attraction group ID, and enabled state
+- `attractions` - attraction group definitions with display name and ordered camera IDs
+
+The storage layer uses atomic writes where possible so a failed save is less likely to corrupt the whole file.
+
+## Camera Workflow
+
+Operators can manage cameras in three ways:
+
+1. In game with `/rpcamera` and `/rpcameragroup`
+2. Via the camera and attraction GUIs
+3. Through RideOperate panel integration, which can be extended later to open the camera UI from ride control panels
+
+When a player enters camera view:
+
+- The original location and orientation are stored
+- Movement is blocked while preserving normal exit flow
+- Sneak exits the camera view
+- Left and right click switch to the next or previous camera in the same attraction group
+- Night vision can be toggled while viewing
+
+## API Readiness
+
+The current camera architecture is structured so the existing Windows application / TCP API can be extended later with endpoints such as:
+
+- `GET /cameras`
+- `GET /cameras/{id}`
+- `GET /attractions`
+- `GET /attractions/{id}/cameras`
+
+The internal managers and storage classes are separated so API exposure can be added without rewriting the camera model.
 
 ## External Application Integration
 
@@ -91,6 +192,6 @@ For issues, feature requests, or questions:
 
 ## Version Information
 
-- Current Version: 2.1.0
+- Current Version: 2.1.1
 - API Version: 1.20
 - Authors: FriendsparkMC, NDG-Webdesign

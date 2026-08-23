@@ -141,7 +141,8 @@ public class SubCreate implements CommandExecutor, Listener {
                 if (event.getCurrentItem() != null && event.getCurrentItem().getType() != Material.AIR) {
                     // Perform the command associated with the clicked item
                     String itemName = event.getCurrentItem().getItemMeta().getDisplayName();
-                    String command = plugin.getConfig().getString("panels." + player.getName() + "." + itemName + ".Commands." + itemName);
+                    String command = plugin.getConfig()
+                            .getString("panels." + player.getName() + "." + itemName + ".Commands." + itemName);
                     if (command != null && !command.isEmpty()) {
                         player.performCommand(command);
                     }

@@ -12,6 +12,7 @@ public class CameraViewSession {
     private final GameMode originalGameMode;
     private String currentCameraId;
     private boolean nightVisionEnabled;
+    private FakePlayerEntity fakePlayerEntity;
 
     public CameraViewSession(UUID playerId, Location originalLocation, GameMode originalGameMode,
             String currentCameraId) {
@@ -47,5 +48,13 @@ public class CameraViewSession {
 
     public void setNightVisionEnabled(boolean nightVisionEnabled) {
         this.nightVisionEnabled = nightVisionEnabled;
+    }
+
+    public FakePlayerEntity getFakePlayerEntity() {
+        return fakePlayerEntity;
+    }
+
+    public void setFakePlayerEntity(FakePlayerEntity fakePlayerEntity) {
+        this.fakePlayerEntity = fakePlayerEntity;
     }
 }

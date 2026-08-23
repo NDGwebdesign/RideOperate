@@ -42,7 +42,8 @@ public class OpenPanel implements CommandExecutor, Listener {
     }
 
     @Override
-    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, String[] args) {
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label,
+            String[] args) {
         if (!(sender instanceof Player)) {
             sender.sendMessage(ChatColor.RED + "This command can only be executed by players.");
             return true;
@@ -122,7 +123,8 @@ public class OpenPanel implements CommandExecutor, Listener {
 
         // Get items from config and add them to the panel
         for (String itemName : panelConfig.getConfigurationSection("panels." + panelName).getKeys(false)) {
-            if (itemName.equals("Commands")) continue; // Skip commands section
+            if (itemName.equals("Commands"))
+                continue; // Skip commands section
 
             // Check for both "material" and "metial" to handle the typo in the config
             String materialName = panelConfig.getString("panels." + panelName + "." + itemName + ".material");
@@ -152,14 +154,14 @@ public class OpenPanel implements CommandExecutor, Listener {
                 }
                 panelInventory.addItem(item);
             } else {
-                plugin.getLogger().warning("Invalid material name: " + materialName + " for item " + itemName + " in panel " + panelName);
+                plugin.getLogger().warning(
+                        "Invalid material name: " + materialName + " for item " + itemName + " in panel " + panelName);
             }
         }
 
         // Open the panel inventory for the player
         player.openInventory(panelInventory);
     }
-
 
     private List<String> getPanelNames() {
         File panelFile = new File(plugin.getDataFolder(), "panel.yml");

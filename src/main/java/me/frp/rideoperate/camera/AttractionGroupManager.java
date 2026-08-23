@@ -129,7 +129,7 @@ public class AttractionGroupManager {
     }
 
     public void sendGroupInfo(CommandSender sender, AttractionGroup group) {
-        sender.sendMessage(ChatColor.YELLOW + "Attraction Group: " + ChatColor.WHITE + group.getDisplayName());
+        sender.sendMessage(ChatColor.YELLOW + "Camera Group: " + ChatColor.WHITE + group.getDisplayName());
         sender.sendMessage(ChatColor.GRAY + "ID: " + ChatColor.WHITE + group.getId());
         sender.sendMessage(ChatColor.GRAY + "Cameras: " + ChatColor.WHITE + String.join(", ", group.getCameraIds()));
     }

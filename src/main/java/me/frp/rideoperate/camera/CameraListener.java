@@ -7,6 +7,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
@@ -88,6 +89,14 @@ public class CameraListener implements Listener {
         if (plugin.getCameraSystem().getCameraManager().isViewing(event.getPlayer())) {
             plugin.getCameraSystem().getCameraManager().exitView(event.getPlayer());
         }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        // Join visibility packets are sent during login; apply the camera visibility rule
+        // on the following server tick so the joining player cannot see active camera users.
+        plugin.getServer().getScheduler().runTask(plugin,
+                () -> plugin.getCameraSystem().getCameraManager().hideViewingPlayersFrom(event.getPlayer()));
     }
 
     @EventHandler

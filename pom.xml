@@ -30,7 +30,7 @@
     <plugin>
       <groupId>org.apache.maven.plugins</groupId>
       <artifactId>maven-shade-plugin</artifactId>
-      <version>3.2.4</version>
+      <version>3.5.3</version>
       <executions>
           <execution>
               <phase>package</phase>
@@ -58,6 +58,10 @@
           <id>sonatype</id>
           <url>https://oss.sonatype.org/content/groups/public/</url>
       </repository>
+      <repository>
+          <id>sunscreen</id>
+          <url>https://github.com/Combimagnetron/Sunscreen/</url>
+      </repository>
   </repositories>
 
   <dependencies>
@@ -65,6 +69,12 @@
           <groupId>io.papermc.paper</groupId>
           <artifactId>paper-api</artifactId>
           <version>1.20.4-R0.1-SNAPSHOT</version>
+          <scope>provided</scope>
+      </dependency>
+      <dependency>
+          <groupId>net.dmulloy2</groupId>
+          <artifactId>ProtocolLib</artifactId>
+          <version>5.4.0</version>
           <scope>provided</scope>
       </dependency>
   </dependencies>

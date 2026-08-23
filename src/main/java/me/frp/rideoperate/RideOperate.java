@@ -1,6 +1,10 @@
 package me.frp.rideoperate;
 
 import me.frp.rideoperate.api.TcpApiServer;
+import me.frp.rideoperate.camera.CameraListener;
+import me.frp.rideoperate.camera.CameraSystem;
+import me.frp.rideoperate.commands.AttractionCommand;
+import me.frp.rideoperate.commands.CameraCommand;
 import me.frp.rideoperate.commands.*;
 import me.frp.rideoperate.commands.subcommands.DeleteButton;
 import me.frp.rideoperate.commands.subcommands.SubHelp;
@@ -11,7 +15,6 @@ import me.frp.rideoperate.panel.PanelSpawnItemListener;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.command.CommandExecutor;
-
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -21,6 +24,7 @@ public final class RideOperate extends JavaPlugin {
 
     private static RideOperate instance;
 
+    private CameraSystem cameraSystem;
     private MassagesToggle massagesToggle;
 
     private TcpApiServer tcpApiServer;
@@ -28,6 +32,8 @@ public final class RideOperate extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        instance = this;
+        cameraSystem = new CameraSystem(this);
 
         new CreatePanel(this);
         new ReloadCommand(this);
@@ -47,6 +53,8 @@ public final class RideOperate extends JavaPlugin {
         new changeItem(this);
         new AddButton(this);
         new DeleteButton(this);
+        new CameraCommand(this);
+        new AttractionCommand(this);
         SpawnPanelCommand spawnPanel = new SpawnPanelCommand(this);
         getCommand("spawnpanel").setExecutor(spawnPanel);
         getCommand("spawnpanel").setTabCompleter(spawnPanel);
@@ -55,6 +63,7 @@ public final class RideOperate extends JavaPlugin {
         getCommand("deletepanelmodel").setTabCompleter(deletePanelModelCommand);
         new PanelInteractionListener(this);
         new PanelSpawnItemListener(this);
+        getServer().getPluginManager().registerEvents(new CameraListener(this), this);
 
         File panelFile = new File(getDataFolder(), "panel.yml");
         int apiPort = getConfig().getInt("api-port", 5555); // Read from config.yml
@@ -68,7 +77,6 @@ public final class RideOperate extends JavaPlugin {
         loadConfigFile("config.yml");
         loadConfigFile("panel.yml");
         loadConfigFile("cams.yml");
-
     }
 
     @Override
@@ -78,6 +86,13 @@ public final class RideOperate extends JavaPlugin {
 
         if (tcpApiServer != null)
             tcpApiServer.stop();
+
+        if (cameraSystem != null) {
+            cameraSystem.getCameraManager().clearSessions();
+            cameraSystem.save();
+        }
+
+        instance = null;
 
         massagesToggle = new MassagesToggle(this);
 
@@ -90,6 +105,10 @@ public final class RideOperate extends JavaPlugin {
 
     public static RideOperate getInstance() {
         return instance;
+    }
+
+    public CameraSystem getCameraSystem() {
+        return cameraSystem;
     }
 
     private void loadConfigFile(String fileName) {

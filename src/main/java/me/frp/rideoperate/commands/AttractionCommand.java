@@ -22,9 +22,9 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
 
     public AttractionCommand(RideOperate plugin) {
         this.plugin = plugin;
-        if (plugin.getCommand("rpattraction") != null) {
-            plugin.getCommand("rpattraction").setExecutor(this);
-            plugin.getCommand("rpattraction").setTabCompleter(this);
+        if (plugin.getCommand("rpcameragroup") != null) {
+            plugin.getCommand("rpcameragroup").setExecutor(this);
+            plugin.getCommand("rpcameragroup").setTabCompleter(this);
         }
     }
 
@@ -89,7 +89,7 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /rpattraction create <name>");
+            sender.sendMessage(ChatColor.RED + "Usage: /rpcameragroup create <name>");
             return true;
         }
 
@@ -112,7 +112,7 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /rpattraction delete <name>");
+            sender.sendMessage(ChatColor.RED + "Usage: /rpcameragroup delete <name>");
             return true;
         }
 
@@ -132,7 +132,7 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 3) {
-            sender.sendMessage(ChatColor.RED + "Usage: /rpattraction rename <name> <newName>");
+            sender.sendMessage(ChatColor.RED + "Usage: /rpcameragroup rename <name> <newName>");
             return true;
         }
 
@@ -174,7 +174,7 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /rpattraction info <name>");
+            sender.sendMessage(ChatColor.RED + "Usage: /rpcameragroup info <name>");
             return true;
         }
 
@@ -199,7 +199,7 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /rpattraction cameras <name>");
+            sender.sendMessage(ChatColor.RED + "Usage: /rpcameragroup cameras <name>");
             return true;
         }
 
@@ -237,7 +237,7 @@ public class AttractionCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendUsage(CommandSender sender) {
-        sender.sendMessage(ChatColor.GRAY + "Usage: /rpattraction <create|delete|rename|list|info|cameras|gui>");
+        sender.sendMessage(ChatColor.GRAY + "Usage: /rpcameragroup <create|delete|rename|list|info|cameras|gui>");
     }
 
     private List<String> filter(String prefix, List<String> values) {
